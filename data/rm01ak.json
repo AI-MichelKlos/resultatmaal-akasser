@@ -21,7 +21,7 @@
     },
     "filters": "Separate opdelinger efter region, køn, alder og herkomst; a-kasse ved nyledighed",
     "note": "Officiel totalrække og officielle a-kasserækker. Prikker/diskretionerede værdier er null. Ujusterede andele.",
-    "mirrorSourceCommit": "0045fc41cb7b82c5c85336d5f4e5f77945cbb381"
+    "mirrorSourceCommit": "8fec24dd23dfa7a9194c3c945006ffd038454da8"
   },
   "funds": {
     "TOTAL": {
