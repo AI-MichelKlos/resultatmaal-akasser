@@ -8,7 +8,7 @@
       "three": "2026M06",
       "six": "2026M03"
     },
-    "fetchedAt": "2026-11-22T15:28:06+00:00",
+    "fetchedAt": "2026-11-30T09:07:37+00:00",
     "unit": "pct. af nyledige",
     "geography": "Hele landet",
     "countSourceColumns": {
@@ -21,7 +21,7 @@
     },
     "filters": "Separate opdelinger efter region, køn, alder og herkomst; a-kasse ved nyledighed",
     "note": "Officiel totalrække og officielle a-kasserækker. Prikker/diskretionerede værdier er null. Ujusterede andele.",
-    "mirrorSourceCommit": "8fb2825976b55eaf0ff7704aa3b3b5003ea68c9b"
+    "mirrorSourceCommit": "73ecd74667b9a5471e197594e393420e9b382c9a"
   },
   "funds": {
     "TOTAL": {
