@@ -1,8 +1,8 @@
 {
   "state": "ok",
-  "dateDK": "2026-12-09",
-  "checkedAt": "2026-12-09T21:54:05+00:00",
+  "dateDK": "2026-12-16",
+  "checkedAt": "2026-12-16T08:39:50+00:00",
   "source": "Jobindsats.dk",
   "dataset": "rm01ak",
-  "mirrorSourceCommit": "d007598ae6c3090ced778208c0bc5f20af38adc3"
+  "mirrorSourceCommit": "bc0544752e5a6a9aa19696edc843aae822549390"
 }
