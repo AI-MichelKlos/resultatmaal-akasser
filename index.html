@@ -3,107 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#2B211B">
-  <title>Resultatmålinger for a-kasser | Fra nyledighed til job og uddannelse</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
-  <script src="app.js?v=20261216-start" defer></script>
-  <link rel="stylesheet" href="style.css?v=20261216-start">
+  <meta name="theme-color" content="#30231e">
+  <title>Fra nyledighed til job eller uddannelse | Danske A-kasser</title>
   <link rel="stylesheet" href="efteraar.css">
+  <link rel="stylesheet" href="style.css?v=20261216-b">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <script defer src="app.js?v=20261216-b"></script>
 </head>
-<body style="margin:0">
-<div id="dak-resultat">
-  <header class="hero"><div class="wrap">
-    <p class="eyebrow">Resultatmålinger for a-kasser</p>
-    <h1>Fra nyledighed til job og uddannelse</h1>
-    <p>Sammenlign samme måned på tværs af år, eller følg en gruppe nyledige efter 3 og 6 måneder. Alle grafer tager udgangspunkt i den måned, hvor personerne blev nyledige.</p>
-    <div id="freshness" class="freshness" role="status">Henter officielle data …</div>
-  </div></header>
-  <main class="wrap">
-    <section class="panel controls" aria-labelledby="select-title">
-      <div class="section-heading"><div><span class="section-no">VÆLG SAMMENLIGNING</span><h2 id="select-title">Vælg a-kasser</h2></div><p>Vælg én, to eller flere. I alt er valgt fra start.</p></div>
-      <div class="toolbar"><button type="button" id="all">Vælg alle</button><button type="button" id="reset">Kun I alt</button><label for="span">Periode for tidsserier i del 3</label><select id="span"><option value="12">Seneste 12 måneder</option><option value="24">Seneste 24 måneder</option><option value="0">Alle måneder</option></select><button id="csv" type="button">Hent valgte tal som CSV</button></div>
-      <div id="funds" class="funds" role="group" aria-label="A-kasser"></div>
-      <div class="toolbar" style="margin-top:20px;margin-bottom:8px"><button id="share" type="button" style="font-weight:700;background:#4A3428;color:#fff" aria-controls="share-box">Del sammenligning</button><span class="small" style="margin:0">Kopiér et link til hele siden med dine valgte a-kasser, nyledighedsmåned og øvrige filtre.</span></div>
-      <div id="share-box" class="share-box" hidden><label for="share-link">Link til din sammenligning</label><input id="share-link" type="text" readonly aria-label="Link til din sammenligning"><span id="share-status" role="status"></span></div>
-      <p class="small">Forkortelser af navne kan være anvendt. Alle serier viser andele i procent af de nyledige i den valgte a-kasse, ikke antal medlemmer.</p>
-    </section>
-    <div id="message" class="message" role="alert" hidden></div>
-    <section class="panel" aria-labelledby="year-title">
-      <div class="section-heading"><div><span class="section-no">DEL 1 / ÅRSSAMMENLIGNING</span>
-      <h2 id="year-title">Samme nyledighedsmåned på tværs af år</h2></div>
-      <p>Hver linje viser et år. Følg for eksempel dem, der blev nyledige i april, og sammenlign deres resultater på tværs af år.</p></div>
-      <div class="toolbar"><label for="year-fund">Sammenlign år for</label><select id="year-fund"></select><span class="small">Vælg mellem de a-kasser, du har markeret ovenfor.</span></div>
-      <div class="year-grid">
-        <div class="year-panel">
-          <h3 id="year-three-title">I job eller uddannelse efter 3 måneder</h3>
-          <p class="context" id="year-three-context"></p>
-          <div class="chart"><canvas id="year-three" role="img" aria-labelledby="year-three-title" aria-describedby="year-three-context"></canvas></div>
-          <div class="year-scroll"><table id="year-three-table" aria-labelledby="year-three-title"><thead></thead><tbody></tbody></table></div>
+<body>
+<header><div class="wrap">
+  <div class="row"><strong class="kicker">Danske A-kasser &nbsp; / &nbsp; Resultatmålinger</strong>
+    <div class="row actions"><button id="share">Del visning</button><button id="csv">Hent CSV ↓</button></div>
+  </div>
+  <div id="copy" role="status" hidden></div>
+  <h1>Fra nyledighed til job eller uddannelse</h1>
+  <p>Hvor stor en andel er i job eller uddannelse efter 3 og 6 måneder? Tidsaksen viser, hvornår personerne blev nyledige.</p>
+  <nav aria-label="På siden"><a href="#compare">Sammenlign</a><a href="#cohorts">Følg en måned</a><a href="#detail">Status og grupper</a><a href="#trend">Udvikling</a><a href="#method">Metode</a></nav>
+</div></header>
+<main class="wrap">
+  <p id="message" role="status">Henter tal fra Jobindsats.dk …</p>
+  <noscript>Visningen kræver JavaScript.</noscript>
+  <div id="dashboard" hidden>
+    <section id="compare">
+      <div class="card controls">
+        <div class="row"><h2>Hvem vil du sammenligne?</h2><button class="link" id="reset">Nulstil valg</button></div>
+        <div class="choices">
+          <label class="total"><input type="checkbox" id="total" checked> I alt</label>
+          <label class="pick"><i class="dot" style="--ink:var(--red)"></i><select id="first" aria-label="Første a-kasse"></select></label>
+          <label class="pick"><i class="dot" style="--ink:var(--green)"></i><select id="second" aria-label="Anden a-kasse"></select></label>
         </div>
-        <div class="year-panel">
-          <h3 id="year-six-title">I job eller uddannelse efter 6 måneder</h3>
-          <p class="context" id="year-six-context"></p>
-          <div class="chart"><canvas id="year-six" role="img" aria-labelledby="year-six-title" aria-describedby="year-six-context"></canvas></div>
-          <div class="year-scroll"><table id="year-six-table" aria-labelledby="year-six-title"><thead></thead><tbody></tbody></table></div>
-        </div>
+        <p class="hint">Dine valg gælder hele siden. Fjern fluebenet ved I alt, hvis du kun vil se de valgte a-kasser.</p>
       </div>
-      <p class="small">Andele i pct. Tomme felter og huller i linjerne betyder, at tal mangler eller er diskretioneret. De nyeste tal kan ændre sig ved efterregistreringer.</p>
-      <p class="source">Kilde: Jobindsats.dk, RM01AK | Grafik og databehandling: Danske A-kasser</p>
-    </section>
-    <section class="panel lead" aria-labelledby="cohort-title">
-      <span class="section-no">DEL 2 / SAMME GRUPPE VED TO TIDSPUNKTER</span>
-      <h2 id="cohort-title">Hvordan går det de nyledige efter 3 og 6 måneder?</h2>
-      <div class="toolbar cohort-toolbar"><label for="cohort">Nyledige i (hele del 2)</label><select id="cohort" aria-label="Nyledighedsmåned for del 2"></select></div>
-      <p id="cohort-context" class="context"></p>
-      <div class="cohort-scroll"><div class="chart cohort-chart"><canvas id="cohort-chart" role="img" aria-label="Andel i job eller uddannelse efter 3 og 6 måneder"></canvas></div></div>
-      <p class="small">Hold musen over eller tryk på en søjle for at se antal personer. Ved mange valgte a-kasser kan grafen rulles sidelæns.</p>
-      <div class="table-wrap"><table id="report-table"><thead><tr><th scope="col">Nedslag</th><th scope="col">A-kasse</th><th scope="col">Nyledige i</th><th scope="col">Opgørelsesmåned</th><th scope="col">Andel i job eller uddannelse</th><th scope="col">Antal nyledige</th></tr></thead><tbody></tbody></table></div>
-      <p class="method-note">Tallene viser status på to tidspunkter. Personer, der dør, udvandrer eller overgår til folkepension, udgår af opgørelsen, så gruppens størrelse kan ændre sig.</p>
-      <p class="source">Kilde: Jobindsats.dk, RM01AK | Grafik og databehandling: Danske A-kasser</p>
-    </section>
-    <section class="panel" aria-labelledby="status-title">
-      <div class="section-heading"><div><span class="section-no">2.1 / ARBEJDSMARKEDSSTATUS</span><h2 id="status-title">Arbejdsmarkedsstatus for de valgte nyledige</h2></div><p>Job, uddannelse, fortsat dagpenge, anden ydelse eller selvforsørgelse.</p></div>
-      <div class="toolbar"><label for="status-horizon">Status efter</label><select id="status-horizon"><option value="three">3 måneder</option><option value="six">6 måneder</option></select><span id="status-context" class="context"></span></div>
-      <div class="chart chart-flex"><canvas id="status-chart" role="img" aria-label="Fordeling på arbejdsmarkedsstatus for de valgte a-kasser"></canvas></div>
-      <div class="table-wrap"><table id="status-table"><thead><tr><th scope="col">A-kasse</th><th scope="col">Job</th><th scope="col">Uddannelse</th><th scope="col">Fortsat på dagpenge</th><th scope="col">Anden ydelse</th><th scope="col">Selvforsørgelse mv.</th></tr></thead><tbody></tbody></table></div>
-      <p class="small">Måneden for nyledighed vælges øverst i del 2. Statusserne følger Jobindsats’ prioritering, hvis en person har flere statusser i samme måned. Diskretionerede tal vises som manglende og indgår ikke i den stablede graf.</p>
-      <p class="source">Kilde: Jobindsats.dk, RM01AK | Grafik og databehandling: Danske A-kasser</p>
-    </section>
-    <section class="panel" aria-labelledby="subgroup-title">
-      <div class="section-heading"><div><span class="section-no">2.2 / FORSKELLE MELLEM GRUPPER</span><h2 id="subgroup-title">I job eller uddannelse efter køn, alder, herkomst og region</h2></div><p>Andel i procent af nyledige i hver gruppe og a-kasse, målt efter 3 eller 6 måneder.</p></div>
-      <div class="toolbar"><label for="subgroup-horizon">Opgjort efter</label><select id="subgroup-horizon"><option value="three">3 måneder</option><option value="six">6 måneder</option></select><span id="subgroup-context" class="context"></span></div>
-      <div class="subgroup-grid">
-        <div class="subgroup-item"><h3>Køn</h3><div class="chart subgroup-chart"><canvas id="subgroup-sex" role="img" aria-label="Andel i job eller uddannelse fordelt på køn"></canvas></div></div>
-        <div class="subgroup-item"><h3>Herkomst</h3><div class="chart subgroup-chart"><canvas id="subgroup-origin" role="img" aria-label="Andel i job eller uddannelse fordelt på herkomst"></canvas></div></div>
-        <div class="subgroup-item"><h3>Alder</h3><div class="chart subgroup-chart"><canvas id="subgroup-age" role="img" aria-label="Andel i job eller uddannelse fordelt på alder"></canvas></div></div>
-        <div class="subgroup-item"><h3>Region</h3><div class="chart subgroup-chart"><canvas id="subgroup-region" role="img" aria-label="Andel i job eller uddannelse fordelt på region"></canvas></div></div>
+      <div class="row heading"><div><span class="kicker">01 &nbsp; / &nbsp; Måned for måned</span><h2 id="compareTitle"></h2></div>
+        <div class="row filters"><div class="switch" aria-label="Sammenlign efter" role="group"><button id="byYears">År</button><button id="byFunds">A-kasser</button></div>
+        <select id="year" aria-label="År for nyledighed"></select><select id="focus" aria-label="A-kasse i årssammenligning"></select></div>
       </div>
-      <p class="small">Alle fire grafer bruger nyledighedsmåneden fra del 2. Grupperne har forskellig størrelse, og tallene er ikke korrigeret for medlemmernes sammensætning. Manglende eller diskretionerede tal vises ikke som nul.</p>
-      <p class="source">Kilde: Jobindsats.dk, RM01AK | Grafik og databehandling: Danske A-kasser</p>
+      <p id="explain"></p>
+      <div class="pair" id="annual"></div>
+      <p class="note">De nyeste tal kan ændre sig ved efterregistreringer. Forskelle mellem a-kasser kan bl.a. skyldes medlemmernes baggrund og efterspørgslen efter arbejdskraft. Tallene kan derfor ikke i sig selv vise effekten af a-kassens indsats.</p>
     </section>
-    <section class="panel lead" aria-labelledby="report-trend-title">
-      <div class="section-heading"><div><span class="section-no">DEL 3 / UDVIKLING OVER TID</span><h2 id="report-trend-title">Job eller uddannelse over tid</h2></div><p>Den vandrette akse viser, hvornår personerne blev nyledige.</p></div>
-      <div class="chart"><canvas id="report-trend-chart" role="img" aria-label="Andel i job eller uddannelse efter 3 og 6 måneder over tid efter nyledighedsmåned"></canvas></div>
-      <p class="small">Den stiplede linje viser resultatet efter 6 måneder. Den slutter normalt tre måneder før den fuldt optrukne linje for 3 måneder.</p>
-      <p class="source">Kilde: Jobindsats.dk, RM01AK | Grafik og databehandling: Danske A-kasser</p>
+    <section id="cohorts">
+      <div class="row heading"><div><span class="kicker">02 &nbsp; / &nbsp; Samme gruppe</span><h2>Hvordan går det de nyledige?</h2></div><a href="#compare">Skift a-kasser ↑</a></div>
+      <div class="band row"><label>Nyledige i <select id="cohort"></select></label><div class="row"><button id="common">Seneste med begge tal</button><button id="latest">Seneste måned</button></div></div>
+      <p id="cohortLead"></p>
+      <div class="pair" id="results"></div>
+      <p class="hint">Ændringer er i procentpoint. Antallet er alle nyledige i målingen. Personer, der dør, udvandrer eller går på folkepension, udgår, så antallet kan ændre sig mellem de to nedslag.</p>
+      <article class="card matrix"><h3 id="multiTitle"></h3><p>Andel i job eller uddannelse. Tomme felter betyder, at tal ikke foreligger.</p><div class="pair" id="matrix"></div></article>
+      <details class="card" id="overview"><summary>Se I alt og alle a-kasser for den valgte måned</summary><div id="allTable"></div></details>
     </section>
-    <section class="panel lead" aria-labelledby="status-trend-title">
-      <div class="section-heading"><div><span class="section-no">3.1 / STATUS OVER TID</span><h2 id="status-trend-title">Arbejdsmarkedsstatus over tid</h2></div><p>Job er valgt fra start. Vælg andre statusser for at se dem i en tidsserie efter nyledighedsmåned.</p></div>
-      <div class="toolbar"><label for="trend-horizon">Status efter</label><select id="trend-horizon"><option value="six">6 måneder</option><option value="three">3 måneder</option></select><span id="trend-context" class="context"></span></div>
-      <div id="metrics" class="metric-options" role="group" aria-label="Vælg arbejdsmarkedsstatus"></div>
-      <div class="chart"><canvas id="trend-chart" role="img" aria-label="Udvikling i arbejdsmarkedsstatus efter nyledighed for valgte a-kasser"></canvas></div>
-      <p class="small">Hver status vedrører personer, der blev nyledige 3 eller 6 måneder før opgørelsesmåneden. Flere linjer betyder flere valgte statusser eller a-kasser. Manglende og diskretionerede værdier forbindes ikke på tværs.</p>
-      <p class="source">Kilde: Jobindsats.dk, RM01AK | Grafik og databehandling: Danske A-kasser</p>
+    <section id="detail">
+      <div class="row heading"><div><span class="kicker">03 &nbsp; / &nbsp; Status og grupper</span><h2>Hvilken status har de nyledige?</h2></div><a href="#compare">Skift a-kasser ↑</a></div>
+      <div class="row band"><label>Nyledige i <select id="detailMonth"></select></label><div class="switch" role="group" aria-label="Tid efter nyledighed"><button id="after3">Efter 3 måneder</button><button id="after6">Efter 6 måneder</button></div></div>
+      <p id="detailLead"></p>
+      <div id="breakdown" class="pair">
+        <article class="card"><h3>Arbejdsmarkedsstatus</h3><p class="hint">Andel af alle nyledige i hver a-kasse</p><div id="status"></div><p class="hint">Andelene kan afvige fra 100 pct. på grund af afrunding eller diskretionering.</p></article>
+        <article class="card"><h3>I job eller uddannelse</h3><p class="hint">Andel af nyledige i hver gruppe</p>
+          <div class="switch" id="groups" role="group" aria-label="Fordel på"><button data-key="sex">Køn</button><button data-key="age">Alder</button><button data-key="origin">Herkomst</button><button data-key="region">Region</button></div>
+          <div id="slices"></div><p class="hint">Antal nyledige står i parentes. Ved små grupper kan få personer ændre andelen betydeligt.</p>
+        </article>
+      </div>
     </section>
-    <section class="panel method" aria-labelledby="method-title"><span class="section-no">METODE</span><h2 id="method-title">Hvad viser målingen?</h2>
-      <div class="method-grid"><div><h3>Nyledighed</h3><p>Personen er for første gang indplaceret i en ny dagpengeperiode og har haft dagpengeforbrug. Gentilmelding i samme periode tæller ikke som nyledighed. A-kassen registreres på tidspunktet for nyledighed.</p></div>
-      <div><h3>To nedslag</h3><p>Vi trækker 3 eller 6 kalendermåneder fra STARs opgørelsesmåned for at finde nyledighedsmåneden. For nyledige i januar viser vi status i april og juli. Personer, der er døde, udvandret eller overgået til folkepension i den enkelte opgørelsesmåned, tælles ikke med. Nævnerne kan derfor være forskellige, selv for samme startmåned. De nyeste startmåneder er forskellige for de to målinger.</p></div>
-      <div><h3>Job og uddannelse</h3><p>Job er ordinær lønindkomst uden løntilskud, uddannelse er SU. Personer, der også modtager en ydelse i opgørelsesmåneden, placeres normalt på ydelsen, med de undtagelser der er beskrevet hos STAR.</p></div>
-      <div><h3>Fortolkning</h3><p>Andelene er beskrivende og tager ikke højde for forskelle i medlemmernes sammensætning. Efterregistreringer kan især ændre de nyeste tal. Forskelle i efterspørgslen efter arbejdskraft kan påvirke resultaterne. Diskretionerede værdier vises som manglende datapunkter.</p></div></div>
-      <p class="source"><a href="https://jobindsats.dk/information/om-malinger/om-resultater/resultatmalinger/afgang-til-job-og-uddannelse-3-og-6-mdr-efter-nyledighed-i-a-kasserne/">Læs STARs fulde metodebeskrivelse</a></p>
+    <section id="trend">
+      <div class="row heading"><div><span class="kicker">04 &nbsp; / &nbsp; Udvikling</span><h2>Hvordan har andelen udviklet sig?</h2></div><a href="#compare">Skift a-kasser ↑</a></div>
+      <div class="row band"><label>Vis <select id="metric"></select></label><label>Periode <select id="span"><option value="12">Seneste 12 måneder</option><option value="24">Seneste 24 måneder</option><option value="0">Alle måneder</option></select></label></div>
+      <p>Hvert punkt viser en ny gruppe nyledige. Perioden slutter ved den seneste nyledighedsmåned med tal for hvert nedslag.</p>
+      <div class="pair" id="history"></div>
     </section>
-  </main>
-  <footer><div class="wrap">Udarbejdet af Danske A-kasser · Datakilde: Styrelsen for Arbejdsmarked og Rekruttering</div></footer>
-</div>
-</body>
-</html>
+    <section id="method" class="card">
+      <h2>Sådan læser du tallene</h2>
+      <div class="pair">
+        <div><h3>Hvem er nyledig?</h3><p>En dagpengemodtager tæller med ved første indplacering i en ny dagpengeperiode med dagpengeforbrug. En gentilmelding i samme periode tæller ikke igen. A-kasse og baggrund opgøres ved nyledighed.</p></div>
+        <div><h3>Hvilken måned ser du?</h3><p>Vi trækker 3 eller 6 kalendermåneder fra STARs opgørelsesmåned. For nyledige i januar måles status i april og juli. Det er to nedslag. De viser ikke, hvor mange der på noget tidspunkt har været i job i perioden.</p></div>
+        <div><h3>Hvad tæller som job eller uddannelse?</h3><p>Job er ordinært lønarbejde uden løntilskud. Uddannelse måles via SU. Offentlige ydelser har som hovedregel forrang ved flere former for indkomst. Den samlede andel kommer direkte fra STAR og kan afvige fra summen af de afrundede andele.</p></div>
+        <div><h3>Hvorfor mangler der tal?</h3><p>Tomme felter og huller i linjerne betyder, at tal ikke foreligger eller er diskretioneret. STAR skjuler udfald med færre end tre observationer og kan også skjule andre tal. Opdelingerne dækker en kortere periode end hovedserierne.</p></div>
+      </div>
+      <a href="https://jobindsats.dk/information/om-malinger/om-resultater/resultatmalinger/afgang-til-job-og-uddannelse-3-og-6-mdr-efter-nyledighed-i-a-kasserne/">Læs STARs metodebeskrivelse ↗</a>
+    </section>
+    <footer class="row"><span id="fresh"></span><a href="#compare">Til toppen ↑</a></footer>
+  </div>
+</main>
+</body></html>
