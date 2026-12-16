@@ -14,5 +14,6 @@ GitHub Settings > Pages > Build and deployment:
 Source: GitHub Actions. Workflowet publicerer efter hver synkronisering og kodeændring.
 
 ## Metode
-Del 1 viser opgørelsesmåneder. Del 2 sammenholder samme startmåned efter 3 og 6 måneder.
-Nyere startmåneder kan vælges, selv om 6-månedersresultatet endnu ikke er opgjort.
+Alle visninger følger nyledighedsmåneden. Kildedata i series, counts og statusShares er allerede indekseret efter nyledighedsmåned, også i undergrupper. Læg kun 3 eller 6 kalendermåneder til for at vise STARs opgørelsesmåned som dokumentation.
+
+Del 1 sammenligner år for én valgt a-kasse ad gangen. Del 2 viser de to nedslag, status og undergrupper for samme startmåned. Del 3 viser udviklingen på tværs af startmåneder. Manglende tal vises aldrig som nul. CSV indeholder begge datoer.

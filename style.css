@@ -64,3 +64,23 @@
 #dak-resultat .cohort-toolbar label{margin-left:0}
 #dak-resultat .cohort-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 #dak-resultat .cohort-chart{height:390px}
+
+#dak-resultat .year-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+#dak-resultat .year-panel{min-width:0}
+#dak-resultat .year-panel h3{font-size:1.24rem}
+#dak-resultat .year-panel .chart{height:285px}
+#dak-resultat .year-scroll{overflow:auto;margin-top:16px}
+#dak-resultat .year-panel table{min-width:0}
+#dak-resultat .year-panel :is(th,td){padding:6px 8px;white-space:nowrap}
+#dak-resultat .year-panel tr>:last-child{font-weight:bold;background:#9A5B3410}
+#dak-resultat .year-panel th:first-child{position:sticky;left:0;background:#fff}
+#dak-resultat .year-panel thead th:first-child{background:#F7F1EA}
+#dak-resultat .toolbar .small{margin:0}
+#dak-resultat .share-box input{width:100%;padding:8px}
+#dak-resultat .freshness{border-radius:14px}
+@media(max-width:900px){#dak-resultat .year-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:500px){
+  #dak-resultat .year-panel :is(th,td){font-size:.77rem;padding:6px 4px}
+  #dak-resultat .year-panel .chart{height:245px}
+}
+#dak-resultat .toolbar label[for="year-fund"]{margin-left:0}
