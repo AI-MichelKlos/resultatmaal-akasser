@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#30231e">
   <title>Fra nyledighed til job eller uddannelse | Danske A-kasser</title>
   <link rel="stylesheet" href="efteraar.css">
-  <link rel="stylesheet" href="style.css?v=20261216-b">
+  <link rel="stylesheet" href="style.css?v=20261216-c">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
-  <script defer src="app.js?v=20261216-b"></script>
+  <script defer src="app.js?v=20261216-c"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -27,19 +27,16 @@
     <section id="compare">
       <div class="card controls">
         <div class="row"><h2>Hvem vil du sammenligne?</h2><button class="link" id="reset">Nulstil valg</button></div>
+        <p class="hint">Vælg I alt eller en a-kasse. Tilføj eventuelt en eller to a-kasser til sammenligning.</p>
         <div class="choices">
-          <label class="total"><input type="checkbox" id="total" checked> I alt</label>
-          <label class="pick"><i class="dot" style="--ink:var(--red)"></i><select id="first" aria-label="Første a-kasse"></select></label>
-          <label class="pick"><i class="dot" style="--ink:var(--green)"></i><select id="second" aria-label="Anden a-kasse"></select></label>
+          <label>Vis resultater for<select id="first"></select><b aria-hidden="true" class="selectedLabel"></b></label>
+          <label>Sammenlign med <span>(valgfrit)</span><select id="second"></select><b aria-hidden="true" class="selectedLabel"></b></label>
+          <label>Tilføj en mere <span>(valgfrit)</span><select id="third"></select><b aria-hidden="true" class="selectedLabel"></b></label>
         </div>
-        <p class="hint">Dine valg gælder hele siden. Fjern fluebenet ved I alt, hvis du kun vil se de valgte a-kasser.</p>
       </div>
-      <div class="row heading"><div><span class="kicker">01 &nbsp; / &nbsp; Måned for måned</span><h2 id="compareTitle"></h2></div>
-        <div class="row filters"><div class="switch" aria-label="Sammenlign efter" role="group"><button id="byYears">År</button><button id="byFunds">A-kasser</button></div>
-        <select id="year" aria-label="År for nyledighed"></select><select id="focus" aria-label="A-kasse i årssammenligning"></select></div>
-      </div>
+      <div class="heading"><span class="kicker">01 &nbsp; / &nbsp; Måned for måned</span><h2>Samme måned på tværs af år</h2></div>
       <p id="explain"></p>
-      <div class="pair" id="annual"></div>
+      <div id="annual"></div>
       <p class="note">De nyeste tal kan ændre sig ved efterregistreringer. Forskelle mellem a-kasser kan bl.a. skyldes medlemmernes baggrund og efterspørgslen efter arbejdskraft. Tallene kan derfor ikke i sig selv vise effekten af a-kassens indsats.</p>
     </section>
     <section id="cohorts">

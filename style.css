@@ -10,7 +10,7 @@ h2{font-size:clamp(1.5rem,3vw,2rem)}
 h3{font-size:1.34rem}
 header{background:linear-gradient(112deg,#30221c,#49352b);color:white;padding:22px 0 0}
 header p{color:#f3e7d9;max-width:850px}
-nav,.row,.choices,.switch,.pick,.total,.key,.line{display:flex;align-items:center;gap:12px}
+nav,.row,.switch,.key,.line{display:flex;align-items:center;gap:12px}
 .row{justify-content:space-between;flex-wrap:wrap}
 nav{flex-wrap:wrap;gap:8px 26px;margin-top:22px;padding:13px 0;border-top:1px solid #ffffff36}
 .kicker{display:block;color:#9a461f;font-weight:700;text-transform:uppercase;letter-spacing:.11em;font-size:.73rem;margin-bottom:6px}
@@ -19,26 +19,21 @@ a,.link{color:#8e421e;text-underline-offset:4px;font-size:.88rem;font-weight:600
 nav a,header button{color:#fff;text-decoration:none}
 a:hover,.link:hover{text-decoration:underline}
 select,button,input{cursor:pointer;font:inherit;color:inherit}
-button,select,.total,.pick{padding:9px 13px;border:1px solid #cbc0b3;background:white;border-radius:9px;min-height:42px;font-size:.91rem;font-weight:600;max-width:100%}
+button,select{padding:9px 13px;border:1px solid #cbc0b3;background:white;border-radius:9px;min-height:42px;font-size:.91rem;font-weight:600;max-width:100%}
 button:hover{background:#f3ede5}
 button:disabled{opacity:.55;cursor:default}
 header button{background:transparent;border-color:#ffffff60;color:white;font-size:.84rem;min-height:36px;padding:7px 12px}
 header button:hover{background:#ffffff20}
 #copy{margin-top:12px;text-align:right;font-size:.9rem}
 #copy input{width:min(550px,100%);background:white;color:var(--dark);padding:9px;border:0}
-:focus-visible{outline:3px solid #ca782d;outline-offset:3px}
+:focus-visible{outline:2px solid #426b84;outline-offset:2px} select:focus{outline:none} select:focus-visible{border-color:#52758b}
 section{margin:34px 0 48px;scroll-margin-top:12px}
 #compare{margin-top:20px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:23px;min-width:0;box-shadow:0 3px 8px #39241404}
 .controls{padding:15px 22px}
 .controls h2{font-size:1.3rem}
 .link{border:0;background:transparent;padding:0;min-height:26px}
-.choices{margin:11px 0 6px}
-.pick{flex:1;min-width:0;padding:0 10px 0 14px;gap:6px}
-.pick select{min-width:0;width:100%;border:0;padding-left:4px;background:transparent}
 .dot{width:10px;height:10px;background:var(--ink);border-radius:100%;flex:none;display:inline-block}
-.total{background:#f0f6fa;color:var(--blue);min-height:44px;gap:9px;padding-inline:20px}
-.total input{accent-color:var(--blue);width:18px;height:18px;margin:0}
 .hint,.note,footer,.card p,.band label,#message{font-size:.87rem;color:var(--muted)}
 .heading{align-items:flex-end;margin:26px 0 10px}
 section>p{margin:10px 0 17px;color:#564e47;font-size:.96rem}
@@ -90,8 +85,6 @@ footer{padding:0 0 32px}
 @media(max-width:900px){
  .wrap{padding-inline:18px}
  .pair{grid-template-columns:minmax(0,1fr)}
- .choices{flex-wrap:wrap}
- .pick{flex:1 1 36%}
  .card{padding:18px}
  .graph{height:290px}
 }
@@ -107,11 +100,7 @@ footer{padding:0 0 32px}
  nav a,.link,.heading a{font-size:.79rem}
  .card,#overview{padding:14px;border-radius:12px}
  .controls h2{font-size:1.1rem}
- .row,.choices{gap:8px}
- .choices{display:grid;grid-template-columns:auto minmax(0,1fr)}
- .total{padding:7px 9px;gap:5px}
- .pick{padding:0 6px;gap:1px}
- .pick:last-child{grid-column:2}
+ .row{gap:8px}
  .hint,.card p,.note{font-size:.8rem}
  section{margin:24px 0 32px}
  .heading{margin:20px 0 8px}
@@ -134,12 +123,11 @@ footer{padding:0 0 32px}
  .note{padding:1px 9px}
  .annualTable button{padding-block:3px}
 }
-@media(max-width:370px){.pick:last-child{grid-column:1/-1}.pick select{font-size:.76rem}td,th{font-size:.73rem}.filters{gap:5px}}
+@media(max-width:370px){td,th{font-size:.73rem}}
 .differences{display:flex;flex-wrap:wrap;gap:2px 14px}
 .matrix h3{margin-bottom:8px}
 .matrix .tablewrap h3{font-size:1.04rem}
 .matrix .tablewrap{margin:0}
-.pick:has(+[hidden]){max-width:475px}
 .line .track i,.track i{display:block}
 @media(max-width:640px){
  .matrix .key{gap:3px}
@@ -147,4 +135,74 @@ footer{padding:0 0 32px}
  .controls h2{font-size:1rem}
  nav{margin-top:8px;padding:8px 0}
  .controls .hint{font-size:.77rem}
+}
+.controls .hint{margin:5px 0 12px}
+.choices,.compareGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.choices label,.lookup label{font-size:.87rem;font-weight:600;min-width:0}
+.choices label span{font-weight:400;color:var(--muted)}
+.choices select{display:block;width:100%;margin-top:5px;text-overflow:ellipsis}
+.choices .empty{color:var(--muted);background:#faf9f7;font-weight:400;border-color:#ded9d1}
+.choices select:focus-visible{border-color:#52758b}
+.stack{display:grid;gap:22px}
+.compareGrid{grid-template-columns:repeat(var(--columns),minmax(0,1fr));margin-top:14px}
+.compareGrid>div{min-width:0}
+.compareGrid h4{margin:4px 0 10px;text-align:center;font-size:1rem}
+.comparison .legend{margin:0}
+.comparison .graph{height:225px}
+.comparison .hint{margin-top:5px}
+.lookup{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:30px;background:#f8f5f0;padding:16px 21px;border-radius:12px;margin:18px 0 14px}
+.lookup select{margin-left:6px;min-width:140px}
+.lookup .tablewrap{margin:0}
+.lookup th,.lookup td{padding:8px 12px}
+.lookup thead{background:transparent}
+.lookup td:last-child{font-weight:700}
+.lookup button{min-height:26px}
+@media(max-width:1020px){
+  .comparison.cols3 .compareGrid{grid-template-columns:1fr}
+  .lookup{grid-template-columns:1fr;gap:10px}
+}
+@media(max-width:760px){
+  .compareGrid,.choices{grid-template-columns:minmax(0,1fr);gap:10px}
+  .choices label{display:grid;grid-template-columns:135px minmax(0,1fr);align-items:center;font-size:.81rem}
+  .choices label span{grid-row:2;grid-column:1;align-self:start;font-size:.76rem}
+  .choices select{grid-row:1/3;grid-column:2;margin:0;font-size:16px;min-height:44px;padding:8px}
+  .choices label:first-child{grid-template-rows:1fr 0}
+  .lookup{padding:11px 8px;gap:7px;margin:12px 0}
+  .lookup select{margin:0;min-width:0;font-size:16px;padding:5px}
+  .lookup label{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:.8rem}
+  .lookup th,.lookup td{padding:4px 2px}
+  .comparison .graph{height:192px}
+  .comparison .figure{border-top:1px solid var(--line);padding-top:6px}
+  .comparison .legend{font-size:.88rem}
+  .comparison .figure h4{text-align:left}
+  .annualTable button{min-height:32px}
+  .annualTable td{padding-block:3px}
+  .compareGrid{gap:14px}
+  .comparison{display:flex;flex-direction:column}
+  .comparison>.compareGrid{order:1}
+  .comparison>details{order:2}
+  .comparison .lookup{margin-bottom:0}
+  .comparison .tablewrap{max-width:100%}
+}
+@media(max-width:370px){.choices label{grid-template-columns:118px minmax(0,1fr)}}
+
+
+.selectedLabel{display:none}
+@media(max-width:1020px){
+  .choices label{position:relative}
+  .choices select,.choices select.empty{color:transparent;appearance:none}
+  .choices select option{color:var(--dark)}
+  .choices select option:disabled{color:#918983}
+  .selectedLabel{position:absolute;inset:auto 0 0;height:42px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:1rem;pointer-events:none}
+  .selectedLabel:after{content:"";height:7px;width:7px;transform:rotate(45deg);border:solid currentColor;border-width:0 2px 2px 0;margin:-3px 2px 0 0}
+  .empty+.selectedLabel{color:var(--muted);font-weight:400}
+}
+@media(max-width:760px){
+  .selectedLabel{position:static;grid-column:2;grid-row:1/3;z-index:1}
+  .comparison .lookup table,.comparison .lookup button{font-size:.875rem}
+  .controls .hint{font-size:.85rem}
+}
+@media(forced-colors:active){
+  .choices .selectedLabel{display:none}
+  .choices select,.choices select.empty{appearance:auto;color:ButtonText}
 }
