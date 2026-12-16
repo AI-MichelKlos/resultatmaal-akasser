@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#30231e">
   <title>Fra nyledighed til job eller uddannelse | Danske A-kasser</title>
   <link rel="stylesheet" href="efteraar.css">
-  <link rel="stylesheet" href="style.css?v=20261216-c">
+  <link rel="stylesheet" href="style.css?v=20261216-d">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
-  <script defer src="app.js?v=20261216-c"></script>
+  <script defer src="app.js?v=20261216-d"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -18,7 +18,7 @@
   <div id="copy" role="status" hidden></div>
   <h1>Fra nyledighed til job eller uddannelse</h1>
   <p>Hvor stor en andel er i job eller uddannelse efter 3 og 6 måneder? Tidsaksen viser, hvornår personerne blev nyledige.</p>
-  <nav aria-label="På siden"><a href="#compare">Sammenlign</a><a href="#cohorts">Følg en måned</a><a href="#detail">Status og grupper</a><a href="#trend">Udvikling</a><a href="#method">Metode</a></nav>
+  <nav aria-label="På siden"><a href="#compare">01 Resultater og sammenligning</a><a href="#detail">02 Status og grupper</a><a href="#trend">03 Udvikling over tid</a><a href="#method">Metode</a></nav>
 </div></header>
 <main class="wrap">
   <p id="message" role="status">Henter tal fra Jobindsats.dk …</p>
@@ -34,34 +34,35 @@
           <label>Tilføj en mere <span>(valgfrit)</span><select id="third"></select><b aria-hidden="true" class="selectedLabel"></b></label>
         </div>
       </div>
-      <div class="heading"><span class="kicker">01 &nbsp; / &nbsp; Måned for måned</span><h2>Samme måned på tværs af år</h2></div>
+      <div class="heading"><span class="kicker">01 &nbsp; / &nbsp; Resultater og sammenligning</span><h2>Samme måned på tværs af år</h2></div>
       <p id="explain"></p>
       <div id="annual"></div>
+      <div class="card" id="cohorts">
+        <div class="row"><h3>Resultater for én nyledighedsmåned</h3><a href="#compare">Skift a-kasser ↑</a></div>
+        <div class="band row"><label>Nyledige i <select id="cohort"></select></label><div class="row"><button id="common">Seneste med begge tal</button><button id="latest">Seneste måned</button></div></div>
+        <div id="results" class="pair" aria-live="polite"></div>
+        <p class="hint">Forskellene er angivet i procentpoint. Antallet omfatter alle nyledige i målingen. Personer, der dør, udvandrer eller går på folkepension, udgår, så antallet kan ændre sig mellem de to nedslag.</p>
+        <details id="overview">
+          <summary><span class="ref">Tabel 1.5</span> Se I alt og alle a-kasser for den valgte måned</summary>
+          <div id="allTable"></div>
+        </details>
+      </div>
       <p class="note">De nyeste tal kan ændre sig ved efterregistreringer. Forskelle mellem a-kasser kan bl.a. skyldes medlemmernes baggrund og efterspørgslen efter arbejdskraft. Tallene kan derfor ikke i sig selv vise effekten af a-kassens indsats.</p>
     </section>
-    <section id="cohorts">
-      <div class="row heading"><div><span class="kicker">02 &nbsp; / &nbsp; Samme gruppe</span><h2>Hvordan går det de nyledige?</h2></div><a href="#compare">Skift a-kasser ↑</a></div>
-      <div class="band row"><label>Nyledige i <select id="cohort"></select></label><div class="row"><button id="common">Seneste med begge tal</button><button id="latest">Seneste måned</button></div></div>
-      <p id="cohortLead"></p>
-      <div class="pair" id="results"></div>
-      <p class="hint">Ændringer er i procentpoint. Antallet er alle nyledige i målingen. Personer, der dør, udvandrer eller går på folkepension, udgår, så antallet kan ændre sig mellem de to nedslag.</p>
-      <article class="card matrix"><h3 id="multiTitle"></h3><p>Andel i job eller uddannelse. Tomme felter betyder, at tal ikke foreligger.</p><div class="pair" id="matrix"></div></article>
-      <details class="card" id="overview"><summary>Se I alt og alle a-kasser for den valgte måned</summary><div id="allTable"></div></details>
-    </section>
     <section id="detail">
-      <div class="row heading"><div><span class="kicker">03 &nbsp; / &nbsp; Status og grupper</span><h2>Hvilken status har de nyledige?</h2></div><a href="#compare">Skift a-kasser ↑</a></div>
+      <div class="row heading"><div><span class="kicker">02 &nbsp; / &nbsp; Status og grupper</span><h2>Hvilken status har de nyledige?</h2></div><a href="#compare">Skift a-kasser ↑</a></div>
       <div class="row band"><label>Nyledige i <select id="detailMonth"></select></label><div class="switch" role="group" aria-label="Tid efter nyledighed"><button id="after3">Efter 3 måneder</button><button id="after6">Efter 6 måneder</button></div></div>
       <p id="detailLead"></p>
       <div id="breakdown" class="pair">
-        <article class="card"><h3>Arbejdsmarkedsstatus</h3><p class="hint">Andel af alle nyledige i hver a-kasse</p><div id="status"></div><p class="hint">Andelene kan afvige fra 100 pct. på grund af afrunding eller diskretionering.</p></article>
-        <article class="card"><h3>I job eller uddannelse</h3><p class="hint">Andel af nyledige i hver gruppe</p>
+        <article class="card"><h3><span class="ref">Figur 2.1</span> Arbejdsmarkedsstatus</h3><p class="hint">Andel af alle nyledige i hver a-kasse</p><div id="status"></div><p class="hint">Andelene kan afvige fra 100 pct. på grund af afrunding eller diskretionering.</p></article>
+        <article class="card"><h3><span class="ref">Figur 2.2</span> I job eller uddannelse</h3><p class="hint">Andel af nyledige i hver gruppe</p>
           <div class="switch" id="groups" role="group" aria-label="Fordel på"><button data-key="sex">Køn</button><button data-key="age">Alder</button><button data-key="origin">Herkomst</button><button data-key="region">Region</button></div>
           <div id="slices"></div><p class="hint">Antal nyledige står i parentes. Ved små grupper kan få personer ændre andelen betydeligt.</p>
         </article>
       </div>
     </section>
     <section id="trend">
-      <div class="row heading"><div><span class="kicker">04 &nbsp; / &nbsp; Udvikling</span><h2>Hvordan har andelen udviklet sig?</h2></div><a href="#compare">Skift a-kasser ↑</a></div>
+      <div class="row heading"><div><span class="kicker">03 &nbsp; / &nbsp; Udvikling over tid</span><h2>Hvordan har andelen udviklet sig?</h2></div><a href="#compare">Skift a-kasser ↑</a></div>
       <div class="row band"><label>Vis <select id="metric"></select></label><label>Periode <select id="span"><option value="12">Seneste 12 måneder</option><option value="24">Seneste 24 måneder</option><option value="0">Alle måneder</option></select></label></div>
       <p>Hvert punkt viser en ny gruppe nyledige. Perioden slutter ved den seneste nyledighedsmåned med tal for hvert nedslag.</p>
       <div class="pair" id="history"></div>

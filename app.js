@@ -19,7 +19,7 @@ const num=v=>valid(v)?v.toLocaleString('da-DK'):'Ingen tal';
 function change(v,b){
   if(!valid(v)||!valid(b))return 'Ingen tal';
   const d=Math.round((v-b)*10)/10;
-  return (d>0?'+':'')+fmt.format(d)+' procentpoint';
+  return (d>0?'+':'')+fmt.format(d);
 }
 const STATUS=[['job','Job'],['education','Uddannelse'],['onBenefit','Fortsat på dagpenge'],['otherBenefit','Anden ydelse'],['selfSupport','Selvforsørgelse mv.']];
 const metrics=[['combined','Job eller uddannelse'],...STATUS];
@@ -75,6 +75,8 @@ function draw(id,labels,sets,n,trend,scale){
   });
 }
 function plot(h,n,trend,focus){
+  const ref=(trend?'3.':'1.')+(n===3?'1':'2');
+
   const id=trend?'ts'+n:'yr'+n+'-'+focus,metric=trend?$('metric').value:'combined';
   const times=points(h).slice(-Number($('span').value));
   const sets=(trend?selection():years).map((k,i)=>{
@@ -97,10 +99,10 @@ function plot(h,n,trend,focus){
   }).join('');
   const table=labels.length?`<div class="tablewrap"><table class="${trend?'':'annualTable'}" aria-label="${esc(title)} efter ${n} måneder"><thead><tr><th scope="col">Nyledige i</th>${sets.map(s=>`<th scope="col" style="color:${s.color}">${esc(s.label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`:'';
   const chart=last?`<div class="graph"><canvas id="${id}" role="img" aria-label="${esc(seriesTitle)} ${esc(title)} efter ${n} måneder"></canvas></div>`:'<p>Ingen tal for dette valg.</p>';
-  return {id,n,labels,sets,chart,table,html:`<article class="card"><h3>${esc(title)} efter ${n} måneder</h3><p>${esc(subtitle)}</p>
+  return {id,n,labels,sets,chart,table,html:`<article class="card"><h3><span class="ref">Figur ${ref}</span> ${esc(title)} efter ${n} måneder</h3><p>${esc(subtitle)}</p>
     <div class="legend">${sets.map(s=>key(s.label,s.color)).join('')}</div>
     ${chart}
-    ${trend&&window.Chart?`<details><summary>Vis månedstal</summary>${table}</details>`:table}</article>`};
+    ${trend&&window.Chart?`<details><summary><span class="ref">Tabel ${ref}</span> Vis månedstal</summary>${table}</details>`:`<div class="tableTitle"><span class="ref">Tabel ${ref}</span> Månedstal</div>${table}`}</article>`};
 }
 
 function historyPlots(){
@@ -128,21 +130,23 @@ function monthRows(h,n){
 function compare(){
   const codes=selection(),multi=codes.length>1;
   for(const id of Object.keys(charts))if(id.startsWith('yr')){charts[id].destroy();delete charts[id];}
-  $('explain').textContent=(multi?'Hver graf viser ét af dine valg. Samme farve viser samme år. Graferne for henholdsvis 3 og 6 måneder har hver sin fælles skala.':'Hver linje viser et år.')+' Tryk på et tal i tabellen for at følge de nyledige efter 3 og 6 måneder.';
+  $('explain').textContent=(multi?'Hver graf viser ét af dine valg. Samme farve viser samme år. Graferne for henholdsvis 3 og 6 måneder har hver sin fælles skala.':'Hver linje viser et år.')+' Tryk på en procentandel for at se antal nyledige og forskelle i procentpoint i tabel 1.3 og 1.4.';
   const blocks=horizons.map(([h,n])=>{
     const list=codes.map(c=>plot(h,n,false,c));
     if(!multi)return {list,html:list[0].html};
     const scale=sharedScale(list);
     const legend=list[0].sets.map(s=>key(s.label,s.color)).join('');
-    const figures=list.map((o,i)=>`<div class="figure"><h4>${esc(name(codes[i]))}</h4>${o.chart}</div>`).join('');
-    const tables=list.map((o,i)=>`<div><h4>${esc(name(codes[i]))}</h4>${o.table}</div>`).join('');
+    const ref=n===3?'1.1':'1.2';
+    const letter=i=>String.fromCharCode(97+i);
+    const figures=list.map((o,i)=>`<div class="figure"><h4><span class="ref">Figur ${ref}${letter(i)}</span> ${esc(name(codes[i]))}</h4>${o.chart}</div>`).join('');
+    const tables=list.map((o,i)=>`<div><h4><span class="ref">Tabel ${ref}${letter(i)}</span> ${esc(name(codes[i]))}</h4>${o.table}</div>`).join('');
     const headers=list[0].sets.map(s=>`<th scope="col" style="color:${s.color}">${s.label}</th>`).join('');
     const html=`<article class="card comparison cols${codes.length}" style="--columns:${codes.length}">
       <div class="row"><h3>I job eller uddannelse efter ${n} måneder</h3><div class="legend">${legend}</div></div>
       <p class="hint">Seneste tal for nyledige i ${label(points(h).at(-1))}</p>
       <div class="compareGrid">${figures}</div>
       <div class="lookup">
-        <label>Sammenlign nyledige i <select id="month${n}" aria-label="Nyledighedsmåned i tabellen for ${n} måneder"></select></label>
+        <label><span class="ref">Tabel ${ref}</span> Nyledige i <select id="month${n}" aria-label="Nyledighedsmåned i tabellen for ${n} måneder"></select></label>
         <div class="tablewrap"><table class="annualTable"><thead><tr><th scope="col">A-kasse</th>${headers}</tr></thead><tbody id="rows${n}"></tbody></table></div>
       </div>
       <details${window.Chart?'':' open'}><summary>Vis alle måneder i tabeller</summary><div class="compareGrid">${tables}</div></details>
@@ -165,30 +169,28 @@ function compare(){
 function cohort(){
   const p=$('cohort').value;
   $('detailMonth').value=p;
-  $('cohortLead').textContent=`For nyledige i ${label(p)} måles status i ${label(shift(p,3))} og ${label(shift(p,6))}.`;
+
+  const chosen=selection();
   $('results').innerHTML=horizons.map(([h,n])=>{
-    const title=`<h3>Efter ${n} måneder</h3>`;
-    if(pending(h,p))return `<article class="card">${title}<p>Endnu ikke opgjort for nyledige i ${label(p)}.</p></article>`;
-    const rows=selection().map(c=>{
-      const v=value(h,c,p),prev=value(h,c,shift(p,-12)),total=value(h,'TOTAL',p);
-      const diffs=[];
-      if(valid(v)&&valid(prev))diffs.push(change(v,prev)+' fra '+label(shift(p,-12),true));
-      if(c!=='TOTAL'&&valid(v)&&valid(total))diffs.push(change(v,total)+' i forhold til I alt');
-      return `<div class="result"><div class="row">${fundKey(c)}<strong>${pct(v)}</strong></div>${valid(v)?track(v,ink(c)):''}
-        <p class="hint">${valid(count(h,c,p))?num(count(h,c,p))+' nyledige':''}</p><div class="differences">${diffs.map(t=>`<p>${t}</p>`).join('')}</div></div>`;
-    }).join('');
-    return `<article class="card">${title}<p>I job eller uddannelse i ${label(shift(p,n))}</p>${rows}</article>`;
+    const ref=n===3?'1.3':'1.4';
+    const title=`<h4><span class="ref">Tabel ${ref}</span> Efter ${n} måneder</h4>`;
+    if(pending(h,p))return `<div>${title}<p>Endnu ikke opgjort for nyledige i ${label(p)}.</p></div>`;
+    const prior=shift(p,-12);
+    const total=value(h,'TOTAL',p);
+    const rows=[
+      ['I job eller uddannelse',c=>pct(value(h,c,p))],
+      ['Antal nyledige',c=>num(count(h,c,p))],
+      ['Forskel fra '+label(prior,true),c=>change(value(h,c,p),value(h,c,prior))]
+    ];
+    if(chosen.some(c=>c!=='TOTAL'))rows.push(['Forskel fra I alt',c=>c==='TOTAL'?'Ref.':change(value(h,c,p),total)]);
+    const body=rows.map(([t,f])=>`<tr><th scope="row">${t}</th>${chosen.map(c=>`<td>${f(c)}</td>`).join('')}</tr>`).join('');
+    return `<div>${title}<p>Status i ${label(shift(p,n))} for nyledige i ${label(p)}</p>
+      <table aria-label="Tabel ${ref} for nyledige i ${label(p)} efter ${n} måneder">
+      <thead><tr><th scope="col">Mål</th>${chosen.map(c=>`<th scope="col" style="color:${ink(c)}">${esc(name(c))}</th>`).join('')}</tr></thead>
+      <tbody>${body}</tbody></table></div>`;
   }).join('');
-  const sameMonth=periods.filter(t=>t.slice(5)===p.slice(5)).reverse();
-  $('multiTitle').textContent='Nyledige i '+months[+p.slice(5)-1]+' på tværs af år';
-  $('matrix').innerHTML=horizons.map(([h,n])=>{
-    const rows=selection().map(c=>`<tr><th scope="row">${fundKey(c)}</th>${sameMonth.map(t=>{
-      const v=value(h,c,t);
-      return `<td class="${p===t?'newest':''}">${valid(v)?pct(v):''}</td>`;
-    }).join('')}</tr>`).join('');
-    return `<div class="tablewrap"><h3>Efter ${n} måneder</h3><table><thead><tr><th>A-kasse</th>${sameMonth.map(t=>`<th>${t.slice(0,4)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  }).join('');
-  $('allTable').innerHTML=`<div class="tablewrap"><table><thead><tr><th>A-kasse</th><th>3 mdr.</th><th>6 mdr.</th></tr></thead><tbody>${codes.map(c=>`<tr class="${selection().includes(c)?'newest':''}"><td>${esc(name(c))}<span>${esc(data.funds[c].name)}</span></td>${horizons.map(([h])=>`<td>${pending(h,p)?'Afventer':pct(value(h,c,p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+  $('allTable').innerHTML=`<div class="tablewrap"><table><caption>Andel i job eller uddannelse blandt nyledige i ${label(p)}</caption><thead><tr><th>A-kasse</th><th>3 mdr.</th><th>6 mdr.</th></tr></thead><tbody>${codes.map(c=>`<tr class="${selection().includes(c)?'newest':''}"><td>${esc(name(c))}<span>${esc(data.funds[c].name)}</span></td>${horizons.map(([h])=>`<td>${pending(h,p)?'Afventer':pct(value(h,c,p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   detail();
 }
 function bars(title,get){
@@ -202,7 +204,7 @@ function detail(){
   pressed('after3',n===3);pressed('after6',n===6);
   $('groups').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(group===b.dataset.key)));
   const waiting=pending(which,p);
-  $('detailLead').textContent=waiting?`Resultatet efter ${n} måneder er endnu ikke opgjort for nyledige i ${label(p)}. Vælg et tidligere tidspunkt.`:`Nyledige i ${label(p)} · Status i ${label(shift(p,n))}. Måneden er fælles med del 2.`;
+  $('detailLead').textContent=waiting?`Resultatet efter ${n} måneder er endnu ikke opgjort for nyledige i ${label(p)}. Vælg et tidligere tidspunkt.`:`Nyledige i ${label(p)} · Status i ${label(shift(p,n))}. Måneden er fælles med tabel 1.3 og 1.4.`;
   $('breakdown').hidden=waiting;
   if(waiting)return;
   $('status').innerHTML=STATUS.map(([k,t])=>bars(t,c=>[value(which,c,p,k)])).join('');
@@ -270,7 +272,7 @@ function initialize(payload,status){
   $('fresh').textContent='Kilde: Jobindsats.dk (RM01AK) · Seneste opgørelse '+label(data.meta.latestStatusMonth)+' · Hentet '+new Date(data.meta.fetchedAt).toLocaleDateString('da-DK',{timeZone:'Europe/Copenhagen'});
   const alerts=[];
   if(status.state!=='ok')alerts.push('Seneste kildekontrol er ikke gennemført. Siden viser sidst verificerede data.');
-  if(funds.length>3){alerts.push('De første tre valg vises i graferne. Alle a-kasser kan ses i del 2.');$('overview').open=true;}
+  if(funds.length>3){alerts.push('De første tre valg vises i graferne. Alle a-kasser kan ses i tabel 1.5.');$('overview').open=true;}
   if(!window.Chart)alerts.push('Graferne kunne ikke indlæses. Tallene er vist i tabellerne.');
   $('message').textContent=alerts.join(' ');$('message').hidden=!alerts.length;
   $('dashboard').hidden=false;
