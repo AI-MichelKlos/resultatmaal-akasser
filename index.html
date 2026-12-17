@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#30231e">
   <title>Fra nyledighed til job eller uddannelse | Danske A-kasser</title>
   <link rel="stylesheet" href="efteraar.css">
-  <link rel="stylesheet" href="style.css?v=20261216-d">
+  <link rel="stylesheet" href="style.css?v=20261217-a">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
-  <script defer src="app.js?v=20261216-d"></script>
+  <script defer src="app.js?v=20261217-a"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -18,7 +18,7 @@
   <div id="copy" role="status" hidden></div>
   <h1>Fra nyledighed til job eller uddannelse</h1>
   <p>Hvor stor en andel er i job eller uddannelse efter 3 og 6 måneder? Tidsaksen viser, hvornår personerne blev nyledige.</p>
-  <nav aria-label="På siden"><a href="#compare">01 Resultater og sammenligning</a><a href="#detail">02 Status og grupper</a><a href="#trend">03 Udvikling over tid</a><a href="#method">Metode</a></nav>
+  <nav aria-label="På siden"><a href="#compare">01 Resultater og sammenligning</a><a href="#periods">Periodetal</a><a href="#detail">02 Status og grupper</a><a href="#trend">03 Udvikling over tid</a><a href="#changesSection">Årsændringer</a><a href="#method">Metode</a></nav>
 </div></header>
 <main class="wrap">
   <p id="message" role="status">Henter tal fra Jobindsats.dk …</p>
@@ -47,6 +47,16 @@
           <div id="allTable"></div>
         </details>
       </div>
+      <article id="periods" class="card">
+        <h3>Sammenlign samme periode på tværs af år</h3>
+        <div class="band row">
+          <label>Periode <select id="window"></select></label>
+          <div class="row" id="customMonths" hidden><label>Fra <select id="fromMonth"></select></label><label>Til <select id="toMonth"></select></label></div>
+        </div>
+        <h4 id="periodTitle"></h4>
+        <div id="periodResults" class="pair" aria-live="polite"></div>
+        <p class="hint">Den øverste værdi er andelen i job eller uddannelse. Tallet nedenunder er antallet af nyledige. Hver måned vægtes efter antallet af nyledige i målingen. Andelene er omtrentlige, fordi de offentliggjorte månedstal er afrundede. En prik betyder, at perioden mangler tal for mindst én måned.</p>
+      </article>
       <p class="note">De nyeste tal kan ændre sig ved efterregistreringer. Forskelle mellem a-kasser kan bl.a. skyldes medlemmernes baggrund og efterspørgslen efter arbejdskraft. Tallene kan derfor ikke i sig selv vise effekten af a-kassens indsats.</p>
     </section>
     <section id="detail">
@@ -66,6 +76,11 @@
       <div class="row band"><label>Vis <select id="metric"></select></label><label>Periode <select id="span"><option value="12">Seneste 12 måneder</option><option value="24">Seneste 24 måneder</option><option value="0">Alle måneder</option></select></label></div>
       <p>Hvert punkt viser en ny gruppe nyledige. Perioden slutter ved den seneste nyledighedsmåned med tal for hvert nedslag.</p>
       <div class="pair" id="history"></div>
+      <div id="changesSection">
+        <h3>Hvad har ændret sig siden sidste år?</h3>
+        <p>Hver søjle viser forskellen fra samme nyledighedsmåned året før. Over nul er andelen steget, og under nul er den faldet. Kun måneder med et sammenligningsgrundlag indgår. Vælg mål og periode øverst i del 3.</p>
+        <div class="pair" id="changes"></div>
+      </div>
     </section>
     <section id="method" class="card">
       <h2>Sådan læser du tallene</h2>

@@ -221,3 +221,19 @@ h3>.ref{display:block;margin-bottom:5px}
   #results th:first-child{max-width:77px}
 }
 
+
+.download{display:flex;align-items:center;gap:6px;margin:10px 0 6px;font-size:.81rem;color:var(--muted)}
+.download span{margin-right:3px}
+.download button{padding:5px 12px;min-height:34px;background:#faf8f4;font-size:.8rem;color:var(--dark)}
+.download button:hover{background:#efe6d9}
+#periods,#changesSection{margin-top:22px;scroll-margin-top:12px}
+#periods h4{margin:8px 0}
+#periodResults>div{min-width:0}
+#periodResults small{display:block;color:var(--muted);font-size:.83rem;margin-top:3px}
+#periodResults .tablewrap{margin:0 0 12px}
+#changesSection>p{margin:8px 0 16px;font-size:.94rem;color:var(--muted)}
+@media(max-width:640px){
+ .download button{min-height:42px}
+ #customMonths{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #periodResults small{font-size:.77rem}
+}

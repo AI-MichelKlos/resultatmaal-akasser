@@ -44,9 +44,206 @@ function options(id,entries,preferred){
   if(entries.some(([v])=>v===preferred))select.value=preferred;
 }
 function pressed(id,yes){$(id).setAttribute('aria-pressed',String(yes));}
+
+const exportsById=new Map();
+const windowPresets=[['ytd','Året til dato'],['q1','1. kvartal'],['q2','2. kvartal'],['q3','3. kvartal'],['q4','4. kvartal'],['h1','1. halvår'],['h2','2. halvår'],['full','Hele året'],['custom','Vælg måneder']];
+function bounds(preset){
+  if(preset==='ytd')return [0,Number((common||periods[0]).slice(5))-1];
+  if(preset==='full')return [0,11];
+  if(preset==='custom')return [Number($('fromMonth').value),Number($('toMonth').value)];
+  const length=preset[0]==='q'?3:6;
+  return [(+preset[1]-1)*length,+preset[1]*length-1];
+}
+function weighted(h,c,y,lo,hi){
+  let sum=0,base=0;
+  for(let m=lo;m<=hi;m++){
+    const p=monthKey(y,m),v=value(h,c,p),weight=count(h,c,p);
+    if(!valid(v)||!valid(weight)||weight<=0)return null;
+    sum+=weight*Math.round(v*10);
+    base+=weight;
+  }
+  return base?{rate:sum/(10*base),base}:null;
+}
+function ranges(){
+  const preset=$('window').value;
+  $('customMonths').hidden=preset!=='custom';
+  const [lo,hi]=bounds(preset);
+  const title=lo===hi?months[lo]:months[lo]+' til '+months[hi];
+  $('periodTitle').textContent=(lo===hi?'Nyledige i ':'Nyledige fra ')+title+(preset==='ytd'?' · Seneste fælles måned er '+label(common||periods[0]):'');
+  $('periodResults').innerHTML=horizons.map(([h,n],i)=>{
+    const rows=selection().map(c=>{
+      const cells=years.map(y=>{
+        const item=weighted(h,c,y,lo,hi);
+        return item?`<td><b>${pct(item.rate)}</b><small>${num(item.base)}</small></td>`:'<td aria-label="Perioden er ikke dækket">·</td>';
+      });
+      return `<tr><th scope="row">${esc(name(c))}</th>${cells.join('')}</tr>`;
+    }).join('');
+    return `<div><h4><span class="ref">Tabel 1.${i+6}</span> Efter ${n} måneder</h4>
+    <div class="tablewrap"><table aria-label="Nyledige i ${title} efter ${n} måneder"><thead><tr><th>A-kasse</th>${years.map(y=>`<th scope="col">${y}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }).join('');
+}
+function setupRanges(){
+  options('window',windowPresets,query.get('period'));
+  const opts=months.map((m,i)=>[String(i),m]);
+  const start=opts.some(([v])=>v===query.get('from'))?query.get('from'):'0';
+  const end=opts.some(([v])=>v===query.get('to'))?query.get('to'):'11';
+  options('fromMonth',opts,start);
+  options('toMonth',opts,String(Math.max(+start,+end)));
+  for(const id of ['window','fromMonth','toMonth'])$(id).onchange=()=>{
+    if(+$('fromMonth').value>+$('toMonth').value){
+      if(id==='fromMonth')$('toMonth').value=$('fromMonth').value;
+      else $('fromMonth').value=$('toMonth').value;
+    }
+    ranges();link();
+  };
+}
+function delta(h,c,p,metric){
+  const v=value(h,c,p,metric),b=value(h,c,shift(p,-12),metric);
+  return valid(v)&&valid(b)?(Math.round(10*v)-Math.round(10*b))/10:null;
+}
+function signed(v){return valid(v)?(v>0?'+':'')+fmt.format(v):'Ingen tal';}
+function downloads(id){
+  return `<div class="download"><span>Hent figur</span><button type="button" data-export="${id}" data-format="png">PNG</button><button type="button" data-export="${id}" data-format="svg">SVG</button></div>`;
+}
+function changes(){
+  const metric=$('metric').value;
+  const items=horizons.map(([h,n],i)=>{
+    const id='yoy'+n,ref='3.'+(i+3);
+    const times=points(h).filter(p=>Object.hasOwn(data.series[h].TOTAL,shift(p,-12))).slice(-Number($('span').value));
+    const sets=selection().map(c=>({color:ink(c),label:name(c),keys:times,values:times.map(p=>delta(h,c,p,metric))}));
+    const labels=times.map(p=>label(p,true));
+    const title=$('metric').selectedOptions[0].textContent+' efter '+n+' måneder';
+    const sub='Ændring fra samme måned året før i procentpoint';
+    const rows=times.map((p,j)=>`<tr><th scope="row">${label(p,true)}</th>${sets.map(s=>`<td>${signed(s.values[j])}</td>`).join('')}</tr>`).join('');
+    const available=sets.some(s=>s.values.some(valid));
+    const body=available?`<div class="legend">${sets.map(s=>key(s.label,s.color)).join('')}</div>
+    ${window.Chart?`<div class="graph"><canvas id="${id}" role="img" aria-label="${esc(title)}, ${sub}"></canvas></div>`:''}${downloads(id)}
+    <details${window.Chart?'':' open'}><summary><span class="ref">Tabel ${ref}</span> Ændringer i procentpoint</summary>
+    <div class="tablewrap"><table><thead><tr><th>Nyledige i</th>${sets.map(s=>`<th>${esc(s.label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></details>`:'<p>Ingen sammenlignelige tal for denne periode.</p>';
+    return {id,n,ref,labels,sets,title,sub,available,html:`<article class="card"><h3><span class="ref">Figur ${ref}</span> ${esc(title)}</h3><p>${sub}</p>${body}</article>`};
+  });
+  const max=Math.max(1,...items.flatMap(o=>o.sets.flatMap(s=>s.values.filter(valid).map(Math.abs))));
+  const bound=Math.ceil(max*1.07);
+  $('changes').innerHTML=items.map(o=>o.html).join('');
+  for(const {id,labels,sets,title,sub,ref,available} of items){
+    charts[id]?.destroy();delete charts[id];exportsById.delete(id);
+    if(!available)continue;
+    exportsById.set(id,{ref,title,sub,labels,sets,kind:'bar',scale:{min:-bound,max:bound}});
+    if(!window.Chart)continue;
+    charts[id]=new Chart($(id),{
+      type:'bar',data:{labels,datasets:sets.map(s=>({label:s.label,backgroundColor:s.color,data:s.values,maxBarThickness:30}))},
+      options:{animation:false,maintainAspectRatio:false,responsive:true,interaction:{mode:'index',intersect:false},
+        plugins:{legend:{display:false},tooltip:{callbacks:{
+          title:items=>'Nyledige i '+labels[items[0].dataIndex],
+          label:item=>item.dataset.label+': '+signed(item.raw)+' procentpoint'
+        }}},
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8,maxRotation:55,font:{size:11}}},
+        y:{min:-bound,max:bound,ticks:{maxTicksLimit:7},grid:{color:ctx=>ctx.tick?.value===0?'#42332c':'#ece6df',lineWidth:ctx=>ctx.tick?.value===0?1.6:1}}}
+      }
+    });
+  }
+}
+
+function detailSpec(id){
+  const n=which==='three'?3:6,p=$('cohort').value,g=data.subgroups[group];
+  const status=id==='status';
+  const labels=status?STATUS.map(s=>s[1]):g.categories.map(c=>c.label);
+  const title=status?'Arbejdsmarkedsstatus':'I job eller uddannelse efter '+$('groups').querySelector('[aria-pressed=true]').textContent.toLowerCase();
+  const sets=selection().map(c=>({color:ink(c),label:name(c),values:status?STATUS.map(([k])=>value(which,c,p,k)):g.categories.map(item=>g.slices[item.id].series[which][c]?.[p])}));
+  return {ref:status?'2.1':'2.2',title,sub:`Nyledige i ${label(p)} · status efter ${n} måneder i ${label(shift(p,n))}`,sets,labels,kind:'horizontal'};
+}
+function graphic({ref,title,sub,sets,labels,kind,scale}){
+  const horizontal=kind==='horizontal',bar=kind==='bar';
+  const row=sets.length*26+29;
+  const height=horizontal?255+row*labels.length:720;
+  const parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${height}" viewBox="0 0 1200 ${height}" font-family="Arial, sans-serif"><title>${esc(title)}</title><rect width="100%" height="100%" fill="white"/>`];
+  function txt(x,y,t,size=18,color='#30231e',anchor='start',weight=400){
+    parts.push(`<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${color}" font-weight="${weight}">${esc(t)}</text>`);
+  }
+  function rect(x,y,w,h,fill){parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`);}
+  function dot(x,y,r,fill){parts.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`);}
+  txt(45,42,'DANSKE A-KASSER     /     FIGUR '+ref,16,'#8e421e','start',700);
+  txt(45,91,title,32,'#30231e','start',700);
+  txt(45,126,sub,21,'#665d56');
+  sets.forEach((s,i)=>{
+    const x=52+i*Math.min(200,1090/sets.length);
+    dot(x,164,7,s.color);txt(x+14,171,s.label,19,s.color,'start',700);
+  });
+  if(horizontal){
+    labels.forEach((t,i)=>{
+      const top=197+i*row;
+      rect(45,top,1110,1,'#e6e1d8');
+      txt(45,top+row/2+6,t,18);
+      sets.forEach((s,j)=>{
+        const v=s.values[i],y=top+15+j*26;
+        if(valid(v))rect(430,y,6*v,17,s.color);
+        txt(1150,y+15,pct(v),17,s.color,'end',600);
+      });
+    });
+  }else{
+    const vals=sets.flatMap(s=>s.values.filter(valid));
+    const lo=scale?.min??Math.max(0,Math.floor((Math.min(...vals)-1)/5)*5);
+    const hi=scale?.max??Math.min(100,Math.ceil((Math.max(...vals)+1)/5)*5);
+    const y=v=>600-390*(v-lo)/(hi-lo||1);
+    const step=1040/(bar?labels.length:Math.max(1,labels.length-1));
+    const x=i=>90+(i+(bar ? 0.5 : 0))*step;
+    const divisions=bar?4:5;
+    for(let i=0;i<=divisions;i++){
+      const tick=lo+(hi-lo)*i/divisions;
+      rect(90,y(tick),1050,tick===0?2:1,tick===0?'#42332c':'#dcd7d0');
+      txt(78,y(tick)+6,tick.toLocaleString('da-DK',{maximumFractionDigits:1})+(bar?'':' %'),17,'#665d56','end');
+    }
+    const maxLabels=labels[0]?.length>4?10:12;
+    const indices=new Set(Array.from({length:Math.min(labels.length,maxLabels)},(_,i)=>Math.round(i*(labels.length-1)/Math.max(1,Math.min(labels.length,maxLabels)-1))));
+    indices.forEach(i=>txt(x(i),632,labels[i],17,'#665d56','middle'));
+    sets.forEach(s=>{
+      let prev=null;
+      s.values.forEach((v,i)=>{
+        if(!valid(v)){prev=null;return;}
+        if(bar){
+          const width=step*.78/sets.length;
+          rect(x(i)-step*.39+sets.indexOf(s)*width,Math.min(y(v),y(0)),width*.93,Math.abs(y(v)-y(0)),s.color);
+        }else{
+          if(prev!==null)parts.push(`<line x1="${x(i-1)}" y1="${y(prev)}" x2="${x(i)}" y2="${y(v)}" stroke="${s.color}" stroke-width="4"/>`);
+          dot(x(i),y(v),5,s.color);
+          prev=v;
+        }
+      });
+    });
+  }
+  txt(45,height-24,'Kilde: Jobindsats.dk (RM01AK)  ·  Danske A-kasser  ·  Opgjort efter nyledighedsmåned  ·  Nyeste tal kan blive revideret',16,'#665d56');
+  return parts.join('')+'</svg>';
+}
+function saveFile(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+async function downloadFigure(btn){
+  const {export:id,format}=btn.dataset;
+  const spec=['status','slices'].includes(id)?detailSpec(id):exportsById.get(id);
+  if(!spec)return;
+  const svg=new Blob([graphic(spec)],{type:'image/svg+xml;charset=utf-8'});
+  const file=('Figur-'+spec.ref+'-'+spec.title+'-'+selection().map(name).join('-')).replace(/[^a-zA-Z0-9æøåÆØÅ.-]+/g,'-');
+  if(format==='svg'){saveFile(svg,file+'.svg');return;}
+  const url=URL.createObjectURL(svg);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const canvas=document.createElement('canvas');
+    canvas.width=img.naturalWidth*2;canvas.height=img.naturalHeight*2;
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw Error('PNG');
+    saveFile(blob,file+'.png');
+  }catch{
+    btn.parentElement.querySelector('span').textContent='PNG fejlede. Prøv SVG.';
+  }finally{URL.revokeObjectURL(url);}
+}
+
 function link(){
   const url=new URL(location.href);
-  url.search=new URLSearchParams({funds:selection().join(','),m3:monthChoice[3],m6:monthChoice[6],cohort:$('cohort').value,status:which,group,metrics:$('metric').value,span:$('span').value}).toString();
+  url.search=new URLSearchParams({funds:selection().join(','),m3:monthChoice[3],m6:monthChoice[6],cohort:$('cohort').value,status:which,group,metrics:$('metric').value,span:$('span').value,period:$('window').value,from:$('fromMonth').value,to:$('toMonth').value}).toString();
   history.replaceState(null,'',url);
   $('copy').hidden=true;
 }
@@ -74,7 +271,7 @@ function draw(id,labels,sets,n,trend,scale){
     }
   });
 }
-function plot(h,n,trend,focus){
+function plot(h,n,trend,focus,suffix=''){
   const ref=(trend?'3.':'1.')+(n===3?'1':'2');
 
   const id=trend?'ts'+n:'yr'+n+'-'+focus,metric=trend?$('metric').value:'combined';
@@ -98,7 +295,10 @@ function plot(h,n,trend,focus){
     return `<tr class="${sets.some(s=>s.keys[i]===last)?'newest':''}"><th scope="row">${l[0].toUpperCase()+l.slice(1)}</th>${cells}</tr>`;
   }).join('');
   const table=labels.length?`<div class="tablewrap"><table class="${trend?'':'annualTable'}" aria-label="${esc(title)} efter ${n} måneder"><thead><tr><th scope="col">Nyledige i</th>${sets.map(s=>`<th scope="col" style="color:${s.color}">${esc(s.label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`:'';
-  const chart=last?`<div class="graph"><canvas id="${id}" role="img" aria-label="${esc(seriesTitle)} ${esc(title)} efter ${n} måneder"></canvas></div>`:'<p>Ingen tal for dette valg.</p>';
+  const figureRef=ref+suffix;
+  if(last)exportsById.set(id,{ref:figureRef,title:title+' efter '+n+' måneder',sub:trend?'Nyledige fra '+label(times[0])+' til '+label(times.at(-1)):data.funds[focus].name+' · Andel efter nyledighedsmåned',labels,sets,kind:'line'});
+  else exportsById.delete(id);
+  const chart=last?`<div class="graph"><canvas id="${id}" role="img" aria-label="${esc(seriesTitle)} ${esc(title)} efter ${n} måneder"></canvas></div>${downloads(id)}`:'<p>Ingen tal for dette valg.</p>';
   return {id,n,labels,sets,chart,table,html:`<article class="card"><h3><span class="ref">Figur ${ref}</span> ${esc(title)} efter ${n} måneder</h3><p>${esc(subtitle)}</p>
     <div class="legend">${sets.map(s=>key(s.label,s.color)).join('')}</div>
     ${chart}
@@ -110,6 +310,7 @@ function historyPlots(){
   for(const {id} of list){charts[id]?.destroy();delete charts[id];}
   $('history').innerHTML=list.map(o=>o.html).join('');
   for(const {id,n,labels,sets} of list)if($(id))draw(id,labels,sets,n,true);
+  changes();
 }
 function sharedScale(list){
   const values=list.flatMap(o=>o.sets.flatMap(s=>s.values)).filter(valid);
@@ -130,11 +331,13 @@ function monthRows(h,n){
 function compare(){
   const codes=selection(),multi=codes.length>1;
   for(const id of Object.keys(charts))if(id.startsWith('yr')){charts[id].destroy();delete charts[id];}
+  for(const id of exportsById.keys())if(id.startsWith('yr'))exportsById.delete(id);
   $('explain').textContent=(multi?'Hver graf viser ét af dine valg. Samme farve viser samme år. Graferne for henholdsvis 3 og 6 måneder har hver sin fælles skala.':'Hver linje viser et år.')+' Tryk på en procentandel for at se antal nyledige og forskelle i procentpoint i tabel 1.3 og 1.4.';
   const blocks=horizons.map(([h,n])=>{
-    const list=codes.map(c=>plot(h,n,false,c));
+    const list=codes.map((c,i)=>plot(h,n,false,c,multi?String.fromCharCode(97+i):''));
     if(!multi)return {list,html:list[0].html};
     const scale=sharedScale(list);
+    for(const o of list)if(exportsById.has(o.id))exportsById.get(o.id).scale=scale;
     const legend=list[0].sets.map(s=>key(s.label,s.color)).join('');
     const ref=n===3?'1.1':'1.2';
     const letter=i=>String.fromCharCode(97+i);
@@ -207,13 +410,13 @@ function detail(){
   $('detailLead').textContent=waiting?`Resultatet efter ${n} måneder er endnu ikke opgjort for nyledige i ${label(p)}. Vælg et tidligere tidspunkt.`:`Nyledige i ${label(p)} · Status i ${label(shift(p,n))}. Måneden er fælles med tabel 1.3 og 1.4.`;
   $('breakdown').hidden=waiting;
   if(waiting)return;
-  $('status').innerHTML=STATUS.map(([k,t])=>bars(t,c=>[value(which,c,p,k)])).join('');
+  $('status').innerHTML=STATUS.map(([k,t])=>bars(t,c=>[value(which,c,p,k)])).join('')+downloads('status');
   const g=data.subgroups[group];
   const any=g.categories.some(item=>selection().some(c=>valid(g.slices[item.id].series[which][c]?.[p])));
   $('slices').innerHTML=any?g.categories.map(item=>{
     const s=g.slices[item.id];
     return bars(item.label,c=>[s.series[which][c]?.[p],s.counts[which][c]?.[p]]);
-  }).join(''):'<p>Ingen tal for denne opdeling og måned. Prøv en anden måned.</p>';
+  }).join('')+downloads('slices'):'<p>Ingen tal for denne opdeling og måned. Prøv en anden måned.</p>';
 }
 function refresh(){
   for(const id of slots){
@@ -224,7 +427,7 @@ function refresh(){
     compact.textContent=select.value?name(select.value):'Ingen';
     select.title=select.selectedOptions[0].textContent;
   }
-  compare();cohort();historyPlots();link();
+  compare();cohort();ranges();historyPlots();link();
 }
   function csv(){
     const header=['Opdeling','Gruppe','Nyledighedsmåned','Opgørelsesmåned','Nedslag','A-kasse','Antal nyledige','Andel i job eller uddannelse (pct.)',...STATUS.map(([,name])=>name+' (pct.)')];
@@ -275,10 +478,16 @@ function initialize(payload,status){
   if(funds.length>3){alerts.push('De første tre valg vises i graferne. Alle a-kasser kan ses i tabel 1.5.');$('overview').open=true;}
   if(!window.Chart)alerts.push('Graferne kunne ikke indlæses. Tallene er vist i tabellerne.');
   $('message').textContent=alerts.join(' ');$('message').hidden=!alerts.length;
+  setupRanges();
+  $('dashboard').addEventListener('click',event=>{
+    const button=event.target.closest('button[data-export]');
+    if(button)downloadFigure(button);
+  });
   $('dashboard').hidden=false;
   refresh();
   for(const id of slots)$(id).onchange=refresh;
   $('reset').onclick=()=>{
+    $('window').value='ytd';$('fromMonth').value='0';$('toMonth').value='11';
     $('second').value=$('third').value='';$('first').value='TOTAL';
     for(const [h,n] of horizons)monthChoice[n]=+points(h).at(-1).slice(5)-1;
     $('cohort').value=common||periods[0];which='three';group='sex';$('metric').value='combined';$('span').value='12';$('overview').open=false;refresh();
@@ -301,7 +510,7 @@ function initialize(payload,status){
     try{await navigator.clipboard.writeText(url);box.textContent='Linket til dine valg er kopieret.';}
     catch{box.innerHTML='<label>Kopiér linket <input readonly></label>';const input=box.querySelector('input');input.value=url;input.select();}
   };
-  if(['#compare','#cohorts','#detail','#trend','#method'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
+  if(['#compare','#periods','#changesSection','#cohorts','#detail','#trend','#method'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
 }
 Promise.all(['data','status'].map(path=>fetch(path+'/rm01ak.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Kilden svarer ikke');return r.json();}).catch(()=>({})))).then(([d,s])=>{
   if(d.meta?.state!=='ok'||!d.funds?.TOTAL||!horizons.every(([h])=>d.series?.[h]?.TOTAL&&d.counts?.[h]?.TOTAL&&d.statusShares?.[h]?.TOTAL)||!['sex','age','region','origin'].every(g=>d.subgroups?.[g]?.categories?.length))throw Error('Data er ikke komplette');
