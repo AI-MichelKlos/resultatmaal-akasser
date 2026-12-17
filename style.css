@@ -23,8 +23,9 @@ select,button,input{cursor:pointer;font:inherit;color:inherit}
 button,select{padding:9px 13px;border:1px solid #cbc0b3;background:white;border-radius:9px;min-height:42px;font-size:.91rem;font-weight:600;max-width:100%}
 button:hover{background:#f3ede5}
 button:disabled{opacity:.55;cursor:default}
-header button{background:transparent;border-color:#ffffff60;color:white;font-size:.84rem;min-height:36px;padding:7px 12px}
-header button:hover{background:#ffffff20}
+header button,#linkedin{background:transparent;border-color:#ffffff60;color:white;font-size:.84rem;min-height:36px;padding:7px 12px}
+#linkedin{display:inline-flex;align-items:center;text-decoration:none;border:1px solid #ffffff60;border-radius:9px}
+header button:hover,#linkedin:hover{background:#ffffff20}
 #copy{margin-top:12px;text-align:right;font-size:.9rem}
 #copy input{width:min(550px,100%);background:white;color:var(--dark);padding:9px;border:0}
 :focus-visible{outline:2px solid #426b84;outline-offset:2px} select:focus{outline:none} select:focus-visible{border-color:#52758b}
@@ -88,8 +89,8 @@ footer{padding:0 0 32px}
  .wrap{padding-inline:12px}
  header{padding-top:16px}
  header .kicker{font-size:.65rem}
- .actions{gap:7px}
- header button{font-size:.79rem;min-height:32px;padding:5px 9px}
+ .row.actions{gap:6px}
+ header button,#linkedin{font-size:.79rem;min-height:38px;padding:5px clamp(4px,calc(10vw - 28px),9px)}
  h1{margin-top:14px;font-size:1.9rem}
  section>p{font-size:.89rem}
  nav{margin-top:13px;gap:8px 14px}

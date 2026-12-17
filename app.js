@@ -175,7 +175,7 @@ function graphic({ref,title,sub,sets,labels,kind,scale}){
   }
   function rect(x,y,w,h,fill){parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`);}
   function dot(x,y,r,fill){parts.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`);}
-  txt(45,42,'DANSKE A-KASSER     /     FIGUR '+ref,16,'#8e421e','start',700);
+  txt(45,42,'UDARBEJDET AF MICHEL KLOS     /     FIGUR '+ref,16,'#8e421e','start',700);
   txt(45,91,title,32,'#30231e','start',700);
   txt(45,126,sub,21,'#665d56');
   sets.forEach((s,i)=>{
@@ -225,7 +225,7 @@ function graphic({ref,title,sub,sets,labels,kind,scale}){
       });
     });
   }
-  txt(45,height-24,'Kilde: Jobindsats.dk (RM01AK)  ·  Danske A-kasser  ·  Opgjort efter nyledighedsmåned  ·  Nyeste tal kan blive revideret',16,'#665d56');
+  txt(45,height-24,'Kilde: Jobindsats.dk (RM01AK)  ·  Opgjort efter nyledighedsmåned  ·  Nyeste tal kan blive revideret',16,'#665d56');
   return parts.join('')+'</svg>';
 }
 function saveFile(blob,name){
@@ -259,6 +259,8 @@ function link(){
   const url=new URL(location.href);
   url.search=new URLSearchParams({funds:selection().join(','),m3:monthChoice[3],m6:monthChoice[6],cohort:$('cohort').value,status:which,group,metrics:$('metric').value,span:$('span').value,period:$('window').value,from:$('fromMonth').value,to:$('toMonth').value}).toString();
   history.replaceState(null,'',url);
+  url.hash='';
+  $('linkedin').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(url.href);
   $('copy').hidden=true;
 }
 function draw(id,labels,sets,n,trend,scale){
