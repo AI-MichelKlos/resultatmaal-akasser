@@ -165,7 +165,7 @@ function detailSpec(id){
   const sets=selection().map(c=>({color:ink(c),label:name(c),values:status?STATUS.map(([k])=>value(which,c,p,k)):g.categories.map(item=>g.slices[item.id].series[which][c]?.[p])}));
   return {ref:status?'2.1':'2.2',title,sub:`Nyledige i ${label(p)} · status efter ${n} måneder i ${label(shift(p,n))}`,sets,labels,kind:'horizontal'};
 }
-function graphic({ref,title,sub,sets,labels,kind,scale}){
+function graphic({ref,title,sub,sets,labels,kind,scale,xTitle}){
   const horizontal=kind==='horizontal',bar=kind==='bar';
   const row=sets.length*26+29;
   const height=horizontal?255+row*labels.length:720;
@@ -210,6 +210,7 @@ function graphic({ref,title,sub,sets,labels,kind,scale}){
     const maxLabels=labels[0]?.length>4?10:12;
     const indices=new Set(Array.from({length:Math.min(labels.length,maxLabels)},(_,i)=>Math.round(i*(labels.length-1)/Math.max(1,Math.min(labels.length,maxLabels)-1))));
     indices.forEach(i=>txt(x(i),632,labels[i],17,'#665d56','middle'));
+    if(xTitle)txt(615,666,xTitle,17,'#665d56','middle',700);
     sets.forEach(s=>{
       let prev=null;
       s.values.forEach((v,i)=>{
@@ -282,7 +283,7 @@ function draw(id,labels,sets,n,trend,scale){
           return s.label+': '+pct(item.raw)+' (opgjort '+label(shift(p,n),true)+')';
         }
       }}},
-      scales:{x:{grid:{display:false},ticks:{autoSkip:trend,maxTicksLimit:trend?8:12,maxRotation:60,font:{size:11},color:'#665d56'}},
+      scales:{x:{grid:{display:false},title:{display:!trend,text:'Måned, hvor personerne blev ledige',color:'#665d56',font:{size:12,weight:'600'},padding:{top:6}},ticks:{autoSkip:trend,maxTicksLimit:trend?8:12,maxRotation:60,font:{size:11},color:'#665d56'}},
         y:{...(scale||{grace:'8%'}),ticks:{maxTicksLimit:7,callback:v=>v+' %',color:'#665d56'},grid:{color:'#ece6df'}}}
     }
   });
@@ -312,7 +313,7 @@ function plot(h,n,trend,focus,suffix=''){
   }).join('');
   const table=labels.length?`<div class="tablewrap"><table class="${trend?'':'annualTable'}" aria-label="${esc(title)} efter ${n} måneder"><thead><tr><th scope="col">Nyledige i</th>${sets.map(s=>`<th scope="col" style="color:${s.color}">${esc(s.label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`:'';
   const figureRef=ref+suffix;
-  if(last)exportsById.set(id,{ref:figureRef,title:title+' efter '+n+' måneder',sub:trend?'Nyledige fra '+label(times[0])+' til '+label(times.at(-1)):data.funds[focus].name+' · Andel efter nyledighedsmåned',labels,sets,kind:'line'});
+  if(last)exportsById.set(id,{ref:figureRef,title:title+' efter '+n+' måneder',sub:trend?'Nyledige fra '+label(times[0])+' til '+label(times.at(-1)):data.funds[focus].name+' · Andel efter nyledighedsmåned',labels,sets,kind:'line',xTitle:trend?'':'Måned, hvor personerne blev ledige'});
   else exportsById.delete(id);
   const chart=last?`<div class="graph"><canvas id="${id}" role="img" aria-label="${esc(seriesTitle)} ${esc(title)} efter ${n} måneder"></canvas></div>${downloads(id)}`:'<p>Ingen tal for dette valg.</p>';
   return {id,n,labels,sets,chart,table,html:`<article class="card"><h3><span class="ref">Figur ${ref}</span> ${esc(title)} efter ${n} måneder</h3><p>${esc(subtitle)}</p>
