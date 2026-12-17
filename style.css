@@ -9,7 +9,8 @@ h1{font-size:clamp(2rem,4vw,3.2rem);margin:18px 0 9px;letter-spacing:-.025em}
 h2{font-size:clamp(1.5rem,3vw,2rem)}
 h3{font-size:1.34rem}
 header{background:linear-gradient(112deg,#30221c,#49352b);color:white;padding:22px 0 0}
-header p{color:#f3e7d9;max-width:850px}
+header p{color:#fff3e6;font-size:clamp(1.0625rem,1.7vw,1.25rem);line-height:1.4;text-wrap:balance}
+header p strong{display:block;color:white;font-size:1.1em;margin:14px 0 4px}
 nav,.row,.switch,.key,.line{display:flex;align-items:center;gap:12px}
 .row{justify-content:space-between;flex-wrap:wrap}
 nav{flex-wrap:wrap;gap:8px 26px;margin-top:22px;padding:13px 0;border-top:1px solid #ffffff36}
@@ -90,7 +91,7 @@ footer{padding:0 0 32px}
  .actions{gap:7px}
  header button{font-size:.79rem;min-height:32px;padding:5px 9px}
  h1{margin-top:14px;font-size:1.9rem}
- header p,section>p{font-size:.89rem}
+ section>p{font-size:.89rem}
  nav{margin-top:13px;gap:8px 14px}
  nav a,.link,.heading a{font-size:.79rem}
  .card,#overview{padding:14px;border-radius:12px}
