@@ -105,6 +105,19 @@ function signed(v){return valid(v)?(v>0?'+':'')+fmt.format(v):'Ingen tal';}
 function downloads(id){
   return `<div class="download"><span>Hent figur</span><button type="button" data-export="${id}" data-format="png">PNG</button><button type="button" data-export="${id}" data-format="svg">SVG</button></div>`;
 }
+const monthGridColor='#e3ded7';
+// Use category boundaries, even when Chart.js skips some month labels.
+const monthGrid={
+  id:'monthGrid',
+  beforeDraw({ctx,chartArea,data}){
+    const {left,top,width,height}=chartArea;
+    const count=data.labels.length;
+    ctx.save();
+    ctx.fillStyle=monthGridColor;
+    for(let i=1;i<count;i++)ctx.fillRect(Math.round(left+i*width/count),top,1,height);
+    ctx.restore();
+  }
+};
 function changes(){
   const metric=$('metric').value;
   const items=horizons.map(([h,n],i)=>{
@@ -131,7 +144,7 @@ function changes(){
     exportsById.set(id,{ref,title,sub,labels,sets,kind:'bar',scale:{min:-bound,max:bound}});
     if(!window.Chart)continue;
     charts[id]=new Chart($(id),{
-      type:'bar',data:{labels,datasets:sets.map(s=>({label:s.label,backgroundColor:s.color,data:s.values,maxBarThickness:30}))},
+      type:'bar',plugins:[monthGrid],data:{labels,datasets:sets.map(s=>({label:s.label,backgroundColor:s.color,data:s.values,maxBarThickness:30}))},
       options:{animation:false,maintainAspectRatio:false,responsive:true,interaction:{mode:'index',intersect:false},
         plugins:{legend:{display:false},tooltip:{callbacks:{
           title:items=>'Nyledige i '+labels[items[0].dataIndex],
@@ -187,6 +200,7 @@ function graphic({ref,title,sub,sets,labels,kind,scale}){
     const y=v=>600-390*(v-lo)/(hi-lo||1);
     const step=1040/(bar?labels.length:Math.max(1,labels.length-1));
     const x=i=>90+(i+(bar ? 0.5 : 0))*step;
+    if(bar)for(let i=1;i<labels.length;i++)rect(90+i*step-0.75,210,1.5,390,monthGridColor);
     const divisions=bar?4:5;
     for(let i=0;i<=divisions;i++){
       const tick=lo+(hi-lo)*i/divisions;
